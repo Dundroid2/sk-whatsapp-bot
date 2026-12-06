@@ -596,9 +596,8 @@ async function saveShopApplication(data) {
 async function updateDocs(ref, docType, path) {
   if (!path) return
   try {
-    const { data: row } = await supabase.from('applications').select('docs').eq('ref', ref).single()
-    const existing = row?.docs || {}
-    await supabase.from('applications').update({ docs: { ...existing, [docType]: path } }).eq('ref', ref)
+    const { error } = await supabase.rpc('attach_application_doc', { p_ref: ref, p_type: docType, p_path: path })
+    if (error) throw error
   } catch (err) {
     console.error('updateDocs error:', err.message)
   }
