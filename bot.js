@@ -156,7 +156,7 @@ async function processMessage(sock, state, text, msg, media) {
         return { reply: [`📣 *Follow our WhatsApp channel*\n\nShop tips, summit updates and the Spaza Kulture Magazine:\nspazakulture.co.za/channel\n\n(Channels are for following only. To register, reply *menu*.)`], newState: state }
       }
       if (/^4\b/.test(pick) && !isSummit) {
-        return { reply: [`🙋 *Speak to someone*\n\nEmail us at info@spazakulture.co.za and the team will get back to you.\n\nReply *menu* to see the options again.`], newState: state }
+        return { reply: [`🙋 *Speak to someone*\n\nEmail us at info@spazakulture.co.za and the team will get back to you.\n\nWant to exhibit? Register your stand at spazakulture.co.za/exhibit\n\nReply *menu* to see the options again.`], newState: state }
       }
 
       if (isShop) {
@@ -172,7 +172,7 @@ async function processMessage(sock, state, text, msg, media) {
         return {
           reply: [
             `👋 Welcome to *Spaza Kulture!*`,
-            `🎉 *Spaza Kulture Summit & Expo*\n📅 Friday, 29 January 2027\n📍 State Theatre, City of Tshwane\n🎟️ Free entry on registration\n\nLet's get you registered — it only takes 2 minutes.\n\nWhat is your *first name*?`
+            `🎉 *Spaza Kulture Summit & Expo*\n📅 Friday, 29 January 2027\n📍 Council Chamber Dining Hall, Sammy Marks Square, Tshwane\n🎟️ Free entry on registration\n\nLet's get you registered — it only takes 2 minutes.\n\nWhat is your *first name*?`
           ],
           newState: { step: 'rsvp_firstname', data: {} }
         }
@@ -180,7 +180,7 @@ async function processMessage(sock, state, text, msg, media) {
       if (/^(hi|hello|hey|hola|sawubona|molo|dumela|menu|start|help|register|join|book|event|options?)\W*$/i.test(pick) || pick.split(/\s+/).length <= 3) {
         return {
           reply: [
-            `👋 Welcome to *Spaza Kulture!*\n\nWhat would you like to do? Reply with a number:\n\n*1* 🏪 Register my spaza shop\n*2* 📅 Book a seat at the Summit (29 Jan 2027, State Theatre, Tshwane)\n*3* 📣 Follow our WhatsApp channel\n*4* 🙋 Speak to someone`
+            `👋 Welcome to *Spaza Kulture!*\n\nWhat would you like to do? Reply with a number:\n\n*1* 🏪 Register my spaza shop\n*2* 📅 Book a seat at the Summit (29 Jan 2027, Council Chamber Dining Hall, Sammy Marks Square)\n*3* 📣 Follow our WhatsApp channel\n*4* 🙋 Speak to someone`
           ],
           newState: state
         }
@@ -631,7 +631,7 @@ async function saveRsvp(data) {
 
   return {
     reply: [
-      `✅ *You're registered!*\n\n🎟️ *Ref: ${ref}*\n\n📅 Friday, 29 January 2027\n📍 State Theatre, City of Tshwane\n\nWe'll send your final details and start time soon. See you there!`,
+      `✅ *You're registered!*\n\n🎟️ *Ref: ${ref}*\n\n📅 Friday, 29 January 2027\n📍 Council Chamber Dining Hall, Sammy Marks Square, Tshwane\n\nWe'll send your final details and start time soon. See you there!`,
       `📲 Know someone who should attend?\nShare this link:\nspazakulture.co.za/event-rsvp.html`,
       `📣 Get summit updates and the Spaza Kulture Magazine on our WhatsApp channel:\nspazakulture.co.za/channel`
     ],
@@ -652,7 +652,7 @@ Spaza Kulture supports township entrepreneurs and spaza shop owners: formalisati
 
 Two services:
 1. SHOP REGISTRATION — free help to open or formalise a spaza shop. Say: "Reply *spaza shop* to get started!"
-2. SUMMIT RSVP — Spaza Kulture Summit, Friday 29 January 2027, State Theatre, City of Tshwane. Say: "Reply *summit* to register!"
+2. SUMMIT RSVP — Spaza Kulture Summit, Friday 29 January 2027, Council Chamber Dining Hall, Sammy Marks Square, Tshwane. Say: "Reply *summit* to register!"
 
 Contact: info@spazakulture.co.za | 073 900 0321
 
