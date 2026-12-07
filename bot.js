@@ -105,9 +105,9 @@ async function uploadDoc(sock, msg, ref, docType) {
       reuploadRequest: sock.updateMediaMessage
     })
     const ext = mediaExt(msg)
-    const path = `applications/${ref}/${docType}.${ext}`
+    const path = `applications/${ref}/${docType}-${Date.now()}.${ext}`
     const contentType = ext === 'pdf' ? 'application/pdf' : `image/${ext}`
-    const { error } = await supabase.storage.from('documents').upload(path, buffer, { contentType, upsert: true })
+    const { error } = await supabase.storage.from('documents').upload(path, buffer, { contentType, upsert: false })
     if (error) { console.error('Storage upload error:', error.message); return null }
     return path
   } catch (err) {
