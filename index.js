@@ -26,6 +26,16 @@ const PORT = process.env.PORT || 3000
 server.listen(PORT, () => console.log(`🌐 QR server running on port ${PORT}`))
 
 async function startBot() {
+  // One-off repair: set RESET_SIGNAL_SESSIONS=1 in Railway to clear stored per-chat encryption keys
+  // (fixes chats where replies arrive as undecryptable "abc" boxes). The WhatsApp login itself is kept.
+  if (process.env.RESET_SIGNAL_SESSIONS === '1') {
+    try {
+      const fs = require('fs')
+      const gone = fs.readdirSync('./sessions').filter(f => /^(session-|sender-key-|lid-mapping-)/.test(f))
+      gone.forEach(f => fs.rmSync('./sessions/' + f, { force: true }))
+      console.log(`Cleared ${gone.length} stored chat session files`)
+    } catch (e) { console.error('Session reset failed:', e.message) }
+  }
   const { state, saveCreds } = await useMultiFileAuthState('./sessions')
   const { version } = await fetchLatestBaileysVersion()
 
