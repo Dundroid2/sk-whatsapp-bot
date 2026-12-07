@@ -60,6 +60,14 @@ h2{margin-bottom:8px}p{color:#aaa;margin-bottom:24px}img{border:4px solid #fff;b
       const shouldReconnect = code !== DisconnectReason.loggedOut
       console.log(`Connection closed (code ${code}). Reconnect: ${shouldReconnect}`)
       if (shouldReconnect) startBot()
+      else {
+        // Logged out by WhatsApp: the saved login is dead. Clear it and start again so a fresh QR is shown.
+        try {
+          for (const f of require('fs').readdirSync('./sessions')) require('fs').rmSync('./sessions/' + f, { recursive: true, force: true })
+        } catch (e) { console.error('Could not clear session:', e.message) }
+        isConnected = false
+        setTimeout(startBot, 3000)
+      }
     } else if (connection === 'open') {
       isConnected = true
       console.log('✅ Spaza Kulture WhatsApp bot connected!')
