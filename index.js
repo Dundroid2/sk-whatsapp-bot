@@ -4,7 +4,7 @@ const { Boom } = require('@hapi/boom')
 const pino = require('pino')
 const QRCode = require('qrcode')
 const http = require('http')
-const { handleMessage } = require('./bot')
+const { handleMessage, pollNotifications } = require('./bot')
 
 // HTTP server serves the latest QR code at / and a health check at /health
 let currentQrHtml = '<html><body style="font-family:sans-serif;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><p>⏳ Waiting for QR code — refresh in a few seconds...</p></body></html>'
@@ -81,6 +81,10 @@ h2{margin-bottom:8px}p{color:#aaa;margin-bottom:24px}img{border:4px solid #fff;b
     } else if (connection === 'open') {
       isConnected = true
       console.log('✅ Spaza Kulture WhatsApp bot connected!')
+      if (!global.__notifyTimer) {
+        global.__notifyTimer = setInterval(() => { if (isConnected && global.__sock) pollNotifications(global.__sock).catch(e => console.error('Notify error:', e.message)) }, 60000)
+      }
+      global.__sock = sock
     }
   })
 

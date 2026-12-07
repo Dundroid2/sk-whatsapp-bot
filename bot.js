@@ -246,7 +246,7 @@ function searchMunicipalities(state, text) {
 function buildSummary(d) {
   const lines = [
     `👤 ${d.firstName} ${d.lastName}`,
-    `📞 ${d.phone}`,
+    `📞 ${d.phone}  _← please check this number is correct_`,
     d.email ? `✉️ ${d.email}` : null,
     `🪪 ${d.idNumber}`,
     d.bizName ? `🏪 ${d.bizName}` : null,
@@ -289,6 +289,40 @@ const CHOICE_STEPS = {
     next: (d) => d.landStatus === 'none' ? confirmStep(d) : { step: 'shop_b_site', reply: SITE_PROMPT } },
 }
 
+
+// ── Status updates: message applicants when a team member moves their application on ──
+const STAGE_MESSAGES = {
+  2: (n, ref) => `✅ Hi ${n}, good news! A Spaza Kulture team member has *reviewed your application*.\n\n📋 Ref: *${ref}*\n\nNext we'll contact you to arrange a site visit. Please keep this number handy.`,
+  3: (n, ref) => `📍 Hi ${n}, your application (*${ref}*) has moved to the *site visit* stage. Our team will be in touch to confirm the date.`,
+  4: (n, ref) => `📄 Hi ${n}, your application (*${ref}*) is now at the *certificates* stage. We're working on your paperwork and will update you.`,
+  5: (n, ref) => `🎉 Congratulations ${n}! Your application (*${ref}*) is *ready to trade*. Our team will contact you with the next steps.`
+}
+
+let notifyWarned = false
+async function pollNotifications(sock) {
+  const secret = process.env.BOT_NOTIFY_SECRET
+  if (!secret) {
+    if (!notifyWarned) { console.log('Status updates are off (BOT_NOTIFY_SECRET not set)'); notifyWarned = true }
+    return
+  }
+  const { data, error } = await supabase.rpc('bot_pending_notifications', { p_secret: secret })
+  if (error) { console.error('Notify poll error:', error.message); return }
+  for (const row of data || []) {
+    const make = STAGE_MESSAGES[row.stage]
+    try {
+      if (make) {
+        const name = (row.first_name || '').trim() || 'there'
+        await sock.sendMessage(row.wa_jid, { text: make(name, row.ref) })
+        console.log(`Status update sent for ${row.ref} (stage ${row.stage})`)
+      }
+      const { error: markErr } = await supabase.rpc('bot_mark_notified', { p_secret: secret, p_ref: row.ref, p_stage: row.stage })
+      if (markErr) console.error('Mark notified error:', markErr.message)
+    } catch (err) {
+      console.error(`Status update failed for ${row.ref}:`, err.message)   // left unmarked, retried next round
+    }
+  }
+}
+
 // ── Message handler ──────────────────────────────────────────────────────────
 
 async function handleMessage(sock, msg) {
@@ -303,7 +337,7 @@ async function handleMessage(sock, msg) {
   // Store sender's WhatsApp number in state
   if (!state.data.waPhone) {
     const waNum = jid.replace(/@.*/, '')
-    state = { ...state, data: { ...state.data, waPhone: waNum } }
+    state = { ...state, data: { ...state.data, waPhone: waNum, waJid: jid } }
   }
 
   const result = await processMessage(sock, state, text, msg, media)
@@ -727,6 +761,7 @@ async function saveShopApplication(data) {
     id_number: data.idNumber,
     nationality: data.nationality || 'za',
     phone: data.phone || data.waPhone || 'unknown',
+    wa_jid: data.waJid || null,
     email: data.email || null,
     biz_name: data.bizName || null,
     cipc: data.cipc || null,
@@ -855,4 +890,4 @@ function delay(ms) {
   return new Promise(r => setTimeout(r, ms))
 }
 
-module.exports = { handleMessage }
+module.exports = { handleMessage, pollNotifications }
