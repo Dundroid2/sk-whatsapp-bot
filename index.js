@@ -32,7 +32,7 @@ async function startBot() {
   const sock = makeWASocket({
     version,
     auth: state,
-    logger: pino({ level: 'silent' }),
+    logger: pino({ level: 'warn' }),
     browser: ['Spaza Kulture Bot', 'Chrome', '1.0.0'],
     markOnlineOnConnect: false
   })
@@ -75,6 +75,7 @@ h2{margin-bottom:8px}p{color:#aaa;margin-bottom:24px}img{border:4px solid #fff;b
   })
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    console.log(`📩 messages.upsert type=${type} count=${messages.length}`)
     if (type !== 'notify') return
     for (const msg of messages) {
       if (msg.key.fromMe || !msg.message) continue
